@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Agenda Multicapas</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: linear-gradient(to right, #ff8fa3, #ffd6a5);
+      padding: 40px;
+    }
+    h1 { text-align: center; color: #333; }
+    form {
+      display: flex; gap: 10px; justify-content: center; margin-bottom: 20px;
+    }
+    input, button {
+      padding: 10px; border: none; border-radius: 5px;
+    }
+    input { width: 200px; }
+    button {
+      background: #ff577f; color: white; cursor: pointer;
+    }
+    button:hover { background: #ff1744; }
+    ul { list-style: none; padding: 0; }
+    li {
+      background: white; margin: 5px auto; padding: 10px;
+      width: 300px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <h1>📒 Agenda Multicapas</h1>
+
+  <form id="form">
+    <input type="text" id="nombre" placeholder="Nombre" required>
+    <input type="text" id="telefono" placeholder="Teléfono" required>
+    <button type="submit">Agregar</button>
+  </form>
+
+  <ul id="lista"></ul>
+
+  <script>
+    const API_URL = "http://localhost:3000/api/contactos";
+    const form = document.getElementById("form");
+    const lista = document.getElementById("lista");
+
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const contacto = {
+        nombre: document.getElementById("nombre").value,
+        telefono: document.getElementById("telefono").value
+      };
+
+      await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(contacto)
+      });
+
+      mostrarContactos();
+      form.reset();
+    });
+
+    async function mostrarContactos() {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+      lista.innerHTML = data.map(c => `<li>${c.nombre} - ${c.telefono}</li>`).join("");
+    }
+
+    mostrarContactos();
+  </script>
+</body>
+</html>
+
